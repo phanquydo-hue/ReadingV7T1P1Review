@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS Reading Practice - The Development of Plastics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+        body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+        .highlight-yellow { background-color: #fef08a; }
+        .passage-container::-webkit-scrollbar, .questions-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .passage-container::-webkit-scrollbar-thumb, .questions-container::-webkit-scrollbar-thumb {
+            background-color: #d1d5db;
+            border-radius: 10px;
+        }
+        .answer-marker {
+            background-color: #dbeafe;
+            border-bottom: 2px solid #3b82f6;
+            font-weight: 700;
+            color: #1e40af;
+            padding: 0 4px;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+        .tab-active {
+            border-bottom: 3px solid #4f46e5;
+            color: #4f46e5;
+        }
+        @keyframes pulse-highlight {
+            0% { background-color: #dbeafe; transform: scale(1); }
+            50% { background-color: #fde047; transform: scale(1.05); box-shadow: 0 0 20px #fde047; }
+            100% { background-color: #dbeafe; transform: scale(1); }
+        }
+        .pulse-active {
+            animation: pulse-highlight 1.5s ease-in-out;
+            z-index: 10;
+            position: relative;
+        }
+        .review-card {
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left-width: 6px;
+        }
+        .review-card:hover {
+            transform: translateX(8px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .modal-overlay {
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 h-screen flex flex-col overflow-hidden">
+
+    <!-- Header & Navigation -->
+    <header class="bg-white border-b shadow-sm z-20">
+        <div class="px-6 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <div class="p-2 bg-indigo-600 rounded-lg text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-gray-800 tracking-tight">IELTS Reading: The Development of Plastics</h1>
+                    <p class="text-[10px] text-gray-500 uppercase tracking-[0.2em] font-semibold">Academic Test | Result Tracking Enabled</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div id="timer" class="text-sm font-mono bg-gray-100 px-3 py-1.5 rounded-lg border text-gray-600">00:00</div>
+                <button onclick="checkAnswers()" class="px-6 py-2 bg-indigo-600 text-white rounded-full font-bold text-sm hover:bg-indigo-700 transition-all shadow-md active:scale-95">
+                    KIỂM TRA & BÁO CÁO
+                </button>
+            </div>
+        </div>
+        <!-- Tabs -->
+        <div class="flex px-6 space-x-10">
+            <button id="tab-practice" onclick="switchTab('practice')" class="py-3 px-1 font-bold text-xs tracking-widest tab-active transition-all uppercase">
+                Chế độ làm bài
+            </button>
+            <button id="tab-review" onclick="switchTab('review')" class="py-3 px-1 font-bold text-xs tracking-widest text-gray-400 hover:text-indigo-600 transition-all uppercase">
+                Chế độ giải đề
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN VIEW: PRACTICE -->
+    <main id="view-practice" class="flex-1 flex overflow-hidden">
+        <!-- Left: Reading Passage -->
+        <section class="w-1/2 flex flex-col border-r bg-white">
+            <div class="p-3 border-b bg-gray-50 flex justify-between items-center">
+                <span class="font-bold text-gray-500 uppercase text-[10px] tracking-widest">Reading Passage</span>
+                <button onclick="highlightSelection()" class="text-[10px] bg-yellow-200 hover:bg-yellow-300 px-3 py-1 rounded-full border border-yellow-400 font-bold uppercase">
+                    Highlight
+                </button>
+            </div>
+            <div class="passage-container overflow-y-auto p-10 leading-relaxed text-gray-800 text-lg">
+                <h2 class="text-3xl font-black mb-10 text-center text-gray-900 tracking-tight text-balance">THE DEVELOPMENT OF PLASTICS</h2>
+                <div class="space-y-8">
+                    <p>The first plastics were developed as a substitute for natural rubber. Chemically, rubber is a polymer - a compound containing large molecules that are formed by the bonding of many smaller, simpler units, repeated over and over again. The same bonding principle - polymerization - is the basis of the creation of a huge range of plastics by the chemical industry.</p>
+                    <p>The first plastic was developed as a result of a competition in the USA. In the 1860s, $10,000 was offered to anybody who could replace ivory - supplies of which were declining - with something equally good as a material for making billiard balls. The prize was won by John Wesley Hyatt, with a material called celluloid. Celluloid was made by dissolving cellulose, a carbohydrate obtained from plants, in a solution of camphor dissolved in ethanol. This new material rapidly found other applications in the manufacture of everyday products such as knife handles and detachable collars and cuffs. But perhaps the best-known celluloid product was photographic film, without which the film industry could never have taken off at the end of the 19th century.</p>
+                    <p>Celluloid can be repeatedly softened and reshaped by heat, and is known as a thermoplastic. In 1907, Leo Baekeland (1863-1944), a Belgian chemist working in the USA, invented a different kind of plastic, by causing phenol and formaldehyde to react together. Baekeland called it Bakelite, and it was the first of the thermosets-plastic that can be cast and moulded while hot, but cannot be softened by heat and reshaped once they have set. Bakelite was a good insulator, and was resistant to water and acid. With these properties it was soon being used in the manufacture of electrical switches as well as a variety of domestic items.</p>
+                    <p>As the century went on, the range of newly developed plastic increased. Chemists began looking for other small molecules that could be strung together to make polymers. In the 1930s, chemists in Britain discovered that the gas ethylene would polymerize under heat and pressure to form a thermoplastic they called polythene. Polypropylene followed in the 1950s. Both are used to make bottles, pipes and plastic bags. A small change in the starting material - replacing a hydrogen atom in ethylene with a chlorine atom - produced rigid PVC (polyvinyl chloride), a fireproof plastic suitable for drains and gutters. By adding certain chemicals, a soft form of PVC can be produced, suitable as a substitute for rubber in items such as waterproof clothing. A closely related plastic is Teflon or PTFE (polytetrafluoroethylene). It produces very little friction, making it ideal for products such as non-stick frying pans.</p>
+                    <p>Polystyrene, a hard, clear material like glass, was developed during the 1930s in Germany, and its applications included food containers and toys. Expanded polystyrene is rigid and is widely used in packaging and insulation. Polyurethane, developed in the same country, was commonly produced as a foam which was very useful in the production of insulating materials.</p>
+                    <p>In the 1930s, the first of the man-made fibres was created-nylon. Its inventor was a chemist called Wallace Carothers (1896-1937), who worked for the Du Pont company in the USA. He found that under the right conditions two particular chemicals would form a polymer that could be pumped out through holes and then stretched to form long glossy threads that could be woven like silk. Its first use was to make parachutes for the US armed forces in World War II. In the postwar years, it completely replaced silk in the manufacture of stockings.</p>
+                    <p>Many other synthetic fibres joined nylon, including Orion, Acrilan, and Terylene. Today most garments are made of a blend of natural fibres, such as cotton and wool, and man-made fibres that make fabrics easier to look after.</p>
+                    <p>Despite its enormous usefulness, plastic has its drawbacks. In fact one its great strengths - its indestructibility - is its greatest disadvantage. Beaches all over the world, even on the remotest island, are littered with plastic bottles that nothing can destroy. Nor is it very easy to recycle plastics, as different types of plastic are often found in the same items and call for different treatments.</p>
+                    <p>Plastics can be made biodegradable by incorporating into their structure a material such as starch, which is attacked by bacteria and causes the plastic to fall apart. Other materials can be incorporated that gradually decay in sunlight - although bottles made of such materials have to be stored in the dark, to ensure they do not disintegrate before they have been used.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right: Questions -->
+        <section class="w-1/2 flex flex-col bg-white">
+            <div class="p-3 border-b bg-gray-50 font-bold text-gray-500 uppercase text-[10px] tracking-widest">Question Paper</div>
+            <div class="questions-container overflow-y-auto p-10">
+                <!-- Q1-7 Table -->
+                <div class="mb-12">
+                    <h3 class="font-bold text-xl mb-6 text-indigo-900">Questions 1-7: Table Completion</h3>
+                    <div class="overflow-x-auto border rounded-2xl shadow-sm overflow-hidden">
+                        <table class="min-w-full text-sm">
+                            <thead class="bg-indigo-50 text-indigo-900 border-b">
+                                <tr>
+                                    <th class="p-4 text-left">Name</th>
+                                    <th class="p-4 text-left">Date</th>
+                                    <th class="p-4 text-left">Properties</th>
+                                    <th class="p-4 text-left">Common uses</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y text-gray-700">
+                                <tr>
+                                    <td class="p-4 bg-gray-50/50 font-medium">Celluloid</td>
+                                    <td class="p-4">1860s</td>
+                                    <td class="p-4">Softened by heat</td>
+                                    <td class="p-4">billiard balls; 1. <input type="text" id="p_q1" class="border-b-2 border-gray-200 focus:border-indigo-500 outline-none px-1 w-28 bg-transparent transition-all"></td>
+                                </tr>
+                                <tr>
+                                    <td class="p-4 font-bold text-indigo-700 italic">2. <input type="text" id="p_q2" class="border-b-2 border-gray-200 focus:border-indigo-500 outline-none px-1 w-24 bg-transparent transition-all"></td>
+                                    <td class="p-4">1907</td>
+                                    <td class="p-4">Good insulator</td>
+                                    <td class="p-4">3. <input type="text" id="p_q3" class="border-b-2 border-gray-200 focus:border-indigo-500 outline-none px-1 w-32 bg-transparent transition-all"></td>
+                                </tr>
+                                <tr>
+                                    <td class="p-4 bg-gray-50/50 font-medium">Polythene</td>
+                                    <td class="p-4">1930s (4. <input type="text" id="p_q4" class="border-b-2 border-gray-200 focus:border-indigo-500 outline-none px-1 w-16 bg-transparent transition-all">)</td>
+                                    <td class="p-4">Softened by heat</td>
+                                    <td class="p-4">bottles; pipes</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-4 bg-gray-50/50 font-medium">Rigid PVC</td>
+                                    <td class="p-4">-</td>
+                                    <td class="p-4">Is 5. <input type="text" id="p_q5" class="border-b-2 border-gray-200 focus:border-indigo-500 outline-none px-1 w-24 bg-transparent transition-all"></td>
+                                    <td class="p-4">drains and gutters</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-4 bg-gray-50/50 font-medium">Polystyrene</td>
+                                    <td class="p-4">1930s</td>
+                                    <td class="p-4">Resembles 6. <input type="text" id="p_q6" class="border-b-2 border-gray-200 focus:border-indigo-500 outline-none px-1 w-24 bg-transparent transition-all"></td>
+                                    <td class="p-4">food containers</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-4 bg-gray-50/50 font-medium">Polyurethane</td>
+                                    <td class="p-4">-</td>
+                                    <td class="p-4">Usually as a 7. <input type="text" id="p_q7" class="border-b-2 border-gray-200 focus:border-indigo-500 outline-none px-1 w-24 bg-transparent transition-all"></td>
+                                    <td class="p-4">insulation</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-xl mb-6 text-indigo-900">Questions 8-13: TRUE / FALSE / NOT GIVEN</h3>
+                    <div class="space-y-3">
+                        <div class="p-4 border-2 border-gray-100 rounded-2xl hover:border-indigo-100 hover:bg-indigo-50/30 flex justify-between items-center transition-all">
+                            <span class="text-gray-700 font-medium text-sm">8. The chemical structure of rubber is very different to that of plastics.</span>
+                            <select id="p_q8" class="border rounded-xl p-2 text-sm outline-none focus:ring-2 focus:ring-indigo-200 cursor-pointer"><option value="">Select...</option><option value="TRUE">TRUE</option><option value="FALSE">FALSE</option><option value="NOT GIVEN">NOT GIVEN</option></select>
+                        </div>
+                        <div class="p-4 border-2 border-gray-100 rounded-2xl hover:border-indigo-100 hover:bg-indigo-50/30 flex justify-between items-center transition-all">
+                            <span class="text-gray-700 font-medium text-sm">9. John Wesley Hyatt was an industrial chemist.</span>
+                            <select id="p_q9" class="border rounded-xl p-2 text-sm outline-none focus:ring-2 focus:ring-indigo-200 cursor-pointer"><option value="">Select...</option><option value="TRUE">TRUE</option><option value="FALSE">FALSE</option><option value="NOT GIVEN">NOT GIVEN</option></select>
+                        </div>
+                        <div class="p-4 border-2 border-gray-100 rounded-2xl hover:border-indigo-100 hover:bg-indigo-50/30 flex justify-between items-center transition-all">
+                            <span class="text-gray-700 font-medium text-sm">10. Celluloid and Bakelite react in the same way to heat.</span>
+                            <select id="p_q10" class="border rounded-xl p-2 text-sm outline-none focus:ring-2 focus:ring-indigo-200 cursor-pointer"><option value="">Select...</option><option value="TRUE">TRUE</option><option value="FALSE">FALSE</option><option value="NOT GIVEN">NOT GIVEN</option></select>
+                        </div>
+                        <div class="p-4 border-2 border-gray-100 rounded-2xl hover:border-indigo-100 hover:bg-indigo-50/30 flex justify-between items-center transition-all">
+                            <span class="text-gray-700 font-medium text-sm">11. If an object is made of several plastics, it's hard to recycle.</span>
+                            <select id="p_q11" class="border rounded-xl p-2 text-sm outline-none focus:ring-2 focus:ring-indigo-200 cursor-pointer"><option value="">Select...</option><option value="TRUE">TRUE</option><option value="FALSE">FALSE</option><option value="NOT GIVEN">NOT GIVEN</option></select>
+                        </div>
+                        <div class="p-4 border-2 border-gray-100 rounded-2xl hover:border-indigo-100 hover:bg-indigo-50/30 flex justify-between items-center transition-all">
+                            <span class="text-gray-700 font-medium text-sm">12. Adding starch to plastic makes it more durable.</span>
+                            <select id="p_q12" class="border rounded-xl p-2 text-sm outline-none focus:ring-2 focus:ring-indigo-200 cursor-pointer"><option value="">Select...</option><option value="TRUE">TRUE</option><option value="FALSE">FALSE</option><option value="NOT GIVEN">NOT GIVEN</option></select>
+                        </div>
+                        <div class="p-4 border-2 border-gray-100 rounded-2xl hover:border-indigo-100 hover:bg-indigo-50/30 flex justify-between items-center transition-all">
+                            <span class="text-gray-700 font-medium text-sm">13. Containers designed to decompose need particular storage conditions.</span>
+                            <select id="p_q13" class="border rounded-xl p-2 text-sm outline-none focus:ring-2 focus:ring-indigo-200 cursor-pointer"><option value="">Select...</option><option value="TRUE">TRUE</option><option value="FALSE">FALSE</option><option value="NOT GIVEN">NOT GIVEN</option></select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MAIN VIEW: REVIEW -->
+    <main id="view-review" class="flex-1 flex overflow-hidden hidden">
+        <!-- Left: Full Passage & Full Translation -->
+        <section class="w-1/2 flex flex-col border-r bg-white">
+            <div class="p-3 border-b bg-indigo-600 text-white font-bold uppercase text-[10px] tracking-widest flex justify-between items-center">
+                <span>Reading & Full Translation (Song ngữ đầy đủ)</span>
+                <span class="bg-white/20 px-2 py-0.5 rounded italic">Click giải thích bên phải để đối chiếu</span>
+            </div>
+            <div id="review-passage-scroll" class="passage-container overflow-y-auto p-10 leading-relaxed text-gray-800 text-lg">
+                <h2 class="text-3xl font-black mb-10 text-center text-indigo-950 tracking-tight">THE DEVELOPMENT OF PLASTICS</h2>
+                
+                <!-- Paragraph 1 -->
+                <div class="mb-12 p-6 rounded-2xl bg-gray-50 border-l-[6px] border-indigo-200">
+                    <p class="mb-4">The first plastics were developed as a substitute for natural rubber. Chemically, rubber is a polymer - a compound containing large molecules that are formed by the bonding of many smaller, simpler units, repeated over and over again. <span id="loc-q8" class="answer-marker">The same bonding principle - polymerization - is the basis of the creation of a huge range of plastics by the chemical industry. [Q8]</span></p>
+                    <p class="text-sm text-indigo-700 italic border-t border-indigo-100 pt-4 font-medium">Các loại nhựa đầu tiên được phát triển để thay thế cao su tự nhiên. Về mặt hóa học, cao su là một polyme - một hợp chất chứa các phân tử lớn được hình thành bởi sự liên kết của nhiều đơn vị nhỏ hơn, đơn giản hơn, lặp đi lặp lại. Nguyên tắc liên kết tương tự - phản ứng trùng hợp - là cơ sở cho việc tạo ra một loạt các loại nhựa khổng lồ bởi ngành công nghiệp hóa chất.</p>
+                </div>
+
+                <!-- Paragraph 2 -->
+                <div class="mb-12 p-6 rounded-2xl bg-gray-50 border-l-[6px] border-indigo-200">
+                    <p class="mb-4">The first plastic was developed as a result of a competition in the USA. In the 1860s, $10,000 was offered to anybody who could replace ivory - supplies of which were declining - with something equally good as a material for making billiard balls. The prize was won by <span id="loc-q9" class="answer-marker">John Wesley Hyatt [Q9]</span>, with a material called celluloid. Celluloid was made by dissolving cellulose, a carbohydrate obtained from plants, in a solution of camphor dissolved in ethanol. This new material rapidly found other applications in the manufacture of everyday products such as knife handles and detachable collars and cuffs. But perhaps the best-known celluloid product was <span id="loc-q1" class="answer-marker">photographic film [Q1]</span>, without which the film industry could never have taken off at the end of the 19th century.</p>
+                    <p class="text-sm text-indigo-700 italic border-t border-indigo-100 pt-4 font-medium">Loại nhựa đầu tiên được phát triển nhờ một cuộc thi ở Mỹ. Vào những năm 1860, giải thưởng 10.000 đô la đã được trao cho bất cứ ai có thể thay thế ngà voi - nguồn cung đang cạn kiệt - bằng một thứ tốt tương đương để làm bóng bi-da. Giải thưởng thuộc về John Wesley Hyatt, với một vật liệu tên là celluloid. Celluloid được tạo ra bằng cách hòa tan xenluloza, một loại carbohydrate thu được từ thực vật, trong dung dịch long não hòa tan trong ethanol. Vật liệu mới này nhanh chóng tìm thấy các ứng dụng khác trong sản xuất các sản phẩm hàng ngày như cán dao và cổ áo, cổ tay áo rời. Nhưng có lẽ sản phẩm celluloid nổi tiếng nhất là phim chụp ảnh, nếu không có nó thì ngành điện ảnh không bao giờ có thể thành công vào cuối thế kỷ 19.</p>
+                </div>
+
+                <!-- Paragraph 3 -->
+                <div class="mb-12 p-6 rounded-2xl bg-gray-50 border-l-[6px] border-indigo-200">
+                    <p class="mb-4">Celluloid can be repeatedly softened and reshaped by heat, and is known as a thermoplastic. In 1907, Leo Baekeland (1863-1944), a Belgian chemist working in the USA, invented a different kind of plastic, by causing phenol and formaldehyde to react together. Baekeland called it <span id="loc-q2" class="answer-marker">Bakelite [Q2]</span>, and it was the first of the thermosets-plastic that can be cast and moulded while hot, but <span id="loc-q10" class="answer-marker">cannot be softened by heat [Q10]</span> and reshaped once they have set. Bakelite was a good insulator, and was resistant to water and acid. With these properties it was soon being used in the manufacture of <span id="loc-q3" class="answer-marker">electrical switches [Q3]</span> as well as a variety of domestic items.</p>
+                    <p class="text-sm text-indigo-700 italic border-t border-indigo-100 pt-4 font-medium">Celluloid có thể được làm mềm và tạo hình lại nhiều lần bằng nhiệt, và được gọi là nhựa nhiệt dẻo. Năm 1907, Leo Baekeland (1863-1944), một nhà hóa học người Bỉ làm việc tại Mỹ, đã phát minh ra một loại nhựa khác, bằng cách cho phenol và formaldehyde phản ứng với nhau. Baekeland gọi nó là Bakelite, và nó là loại nhựa nhiệt rắn đầu tiên - loại nhựa có thể được đúc và tạo khuôn khi nóng, nhưng không thể làm mềm lại bằng nhiệt và tạo hình lại một khi chúng đã đông cứng. Bakelite là một chất cách điện tốt, có khả năng chống nước và axit. Với những đặc tính này, nó sớm được sử dụng trong sản xuất các công tắc điện cũng như nhiều vật dụng gia đình khác nhau.</p>
+                </div>
+
+                <!-- Paragraph 4 -->
+                <div class="mb-12 p-6 rounded-2xl bg-gray-50 border-l-[6px] border-indigo-200">
+                    <p class="mb-4">As the century went on, the range of newly developed plastic increased. Chemists began looking for other small molecules that could be strung together to make polymers. In the 1930s, chemists in <span id="loc-q4" class="answer-marker">Britain [Q4]</span> discovered that the gas ethylene would polymerize under heat and pressure to form a thermoplastic they called polythene. Polypropylene followed in the 1950s. Both are used to make bottles, pipes and plastic bags. A small change in the starting material - replacing a hydrogen atom in ethylene with a chlorine atom - produced rigid PVC (polyvinyl chloride), a <span id="loc-q5" class="answer-marker">fireproof plastic [Q5]</span> suitable for drains and gutters. By adding certain chemicals, a soft form of PVC can be produced, suitable as a substitute for rubber in items such as waterproof clothing. A closely related plastic is Teflon or PTFE (polytetrafluoroethylene). It produces very little friction, making it ideal for products such as non-stick frying pans.</p>
+                    <p class="text-sm text-indigo-700 italic border-t border-indigo-100 pt-4 font-medium">Khi thế kỷ tiếp diễn, phạm vi các loại nhựa mới được phát triển tăng lên. Các nhà hóa học bắt đầu tìm kiếm các phân tử nhỏ khác có thể liên kết với nhau để tạo ra polyme. Vào những năm 1930, các nhà hóa học ở Anh đã phát hiện ra rằng khí ethylene sẽ trùng hợp dưới nhiệt độ và áp suất để tạo thành nhựa nhiệt dẻo mà họ gọi là polythene. Polypropylene tiếp theo vào những năm 1950. Cả hai đều được sử dụng để làm chai lọ, ống dẫn và túi nhựa. Một thay đổi nhỏ trong nguyên liệu thô - thay thế một nguyên tử hydro trong ethylene bằng một nguyên tử clo - đã tạo ra PVC cứng, một loại nhựa chống cháy phù hợp cho cống rãnh. Bằng cách thêm một số hóa chất, một dạng PVC mềm có thể được sản xuất, phù hợp để thay thế cao su trong các vật dụng như quần áo chống thấm nước. Một loại nhựa liên quan chặt chẽ là Teflon hoặc PTFE. Nó tạo ra rất ít ma sát, lý tưởng cho các sản phẩm như chảo chống dính.</p>
+                </div>
+
+                <!-- Paragraph 5 -->
+                <div class="mb-12 p-6 rounded-2xl bg-gray-50 border-l-[6px] border-indigo-200">
+                    <p class="mb-4">Polystyrene, a hard, clear material like <span id="loc-q6" class="answer-marker">glass [Q6]</span>, was developed during the 1930s in Germany, and its applications included food containers and toys. Expanded polystyrene is rigid and is widely used in packaging and insulation. Polyurethane, developed in the same country, was commonly produced as a <span id="loc-q7" class="answer-marker">foam [Q7]</span> which was very useful in the production of insulating materials.</p>
+                    <p class="text-sm text-indigo-700 italic border-t border-indigo-100 pt-4 font-medium">Polystyrene, một vật liệu cứng, trong suốt như thủy tinh, được phát triển trong những năm 1930 tại Đức, và các ứng dụng của nó bao gồm hộp đựng thực phẩm và đồ chơi. Polystyrene mở rộng có tính cứng và được sử dụng rộng rãi trong đóng gói và cách nhiệt. Polyurethane, được phát triển tại cùng quốc gia đó, thường được sản xuất dưới dạng bọt, rất hữu ích trong việc sản xuất các vật liệu cách nhiệt.</p>
+                </div>
+
+                <!-- Paragraph 6 -->
+                <div class="mb-12 p-6 rounded-2xl bg-gray-50 border-l-[6px] border-indigo-200">
+                    <p class="mb-4">In the 1930s, the first of the man-made fibres was created-nylon. Its inventor was a chemist called Wallace Carothers (1896-1937), who worked for the Du Pont company in the USA. He found that under the right conditions two particular chemicals would form a polymer that could be pumped out through holes and then stretched to form long glossy threads that could be woven like silk. Its first use was to make parachutes for the US armed forces in World War II. In the postwar years, it completely replaced silk in the manufacture of stockings.</p>
+                    <p class="text-sm text-indigo-700 italic border-t border-indigo-100 pt-4 font-medium">Vào những năm 1930, loại sợi nhân tạo đầu tiên đã được tạo ra - nylon. Người phát minh ra nó là một nhà hóa học tên là Wallace Carothers (1896-1937), làm việc cho công ty Du Pont ở Mỹ. Ông phát hiện ra rằng trong những điều kiện thích hợp, hai loại hóa chất cụ thể sẽ tạo thành một polyme có thể được bơm ra qua các lỗ và sau đó kéo giãn để tạo thành các sợi dài bóng loáng có thể dệt như lụa. Ứng dụng đầu tiên của nó là làm dù cho các lực lượng vũ trang Mỹ trong Thế chiến II. Trong những năm sau chiến tranh, nó đã thay thế hoàn toàn lụa trong sản xuất tất dài.</p>
+                </div>
+
+                <!-- Paragraph 7 -->
+                <div class="mb-12 p-6 rounded-2xl bg-gray-50 border-l-[6px] border-indigo-200">
+                    <p class="mb-4">Many other synthetic fibres joined nylon, including Orion, Acrilan, and Terylene. Today most garments are made of a blend of natural fibres, such as cotton and wool, and man-made fibres that make fabrics easier to look after.</p>
+                    <p class="text-sm text-indigo-700 italic border-t border-indigo-100 pt-4 font-medium">Nhiều loại sợi tổng hợp khác đã tham gia cùng nylon, bao gồm Orion, Acrilan và Terylene. Ngày nay, hầu hết các loại may mặc được làm từ sự pha trộn của các sợi tự nhiên, như bông và len, với các sợi nhân tạo giúp vải dễ chăm sóc hơn.</p>
+                </div>
+
+                <!-- Paragraph 8 -->
+                <div class="mb-12 p-6 rounded-2xl bg-gray-50 border-l-[6px] border-indigo-200">
+                    <p class="mb-4">Despite its enormous usefulness, plastic has its drawbacks. In fact one its great strengths - its indestructibility - is its greatest disadvantage. Beaches all over the world, even on the remotest island, are littered with plastic bottles that nothing can destroy. <span id="loc-q11" class="answer-marker">Nor is it very easy to recycle plastics, as different types of plastic are often found in the same items [Q11]</span> and call for different treatments.</p>
+                    <p class="text-sm text-indigo-700 italic border-t border-indigo-100 pt-4 font-medium">Mặc dù vô cùng hữu ích, nhựa có những nhược điểm của nó. Thực tế, một trong những thế mạnh lớn nhất của nó - tính không thể bị phá hủy - lại là nhược điểm lớn nhất. Các bãi biển trên khắp thế giới, ngay cả trên những hòn đảo xa xôi nhất, tràn ngập chai nhựa mà không thứ gì có thể phá hủy. Việc tái chế nhựa cũng không hề dễ dàng, vì các loại nhựa khác nhau thường được tìm thấy trong cùng một món đồ và yêu cầu các cách xử lý khác nhau.</p>
+                </div>
+
+                <!-- Paragraph 9 -->
+                <div class="mb-12 p-6 rounded-2xl bg-gray-50 border-l-[6px] border-indigo-200">
+                    <p class="mb-4">Plastics can be made biodegradable by incorporating into their structure a material such as starch, which is attacked by bacteria and <span id="loc-q12" class="answer-marker">causes the plastic to fall apart [Q12]</span>. Other materials can be incorporated that gradually decay in sunlight - although bottles made of such materials <span id="loc-q13" class="answer-marker">have to be stored in the dark [Q13]</span>, to ensure they do not disintegrate before they have been used.</p>
+                    <p class="text-sm text-indigo-700 italic border-t border-indigo-100 pt-4 font-medium">Nhựa có thể được làm cho phân hủy sinh học bằng cách đưa vào cấu trúc của chúng một vật liệu như tinh bột, thứ bị vi khuẩn tấn công và làm cho nhựa vỡ vụn. Các vật liệu khác có thể được kết hợp để phân rã dần dưới ánh sáng mặt trời - mặc dù các chai làm bằng vật liệu như vậy phải được bảo quản trong bóng tối, để đảm bảo chúng không phân hủy trước khi được sử dụng.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right: Detailed Explanations (Full 1-13) -->
+        <section class="w-1/2 flex flex-col bg-white">
+            <div class="p-3 border-b bg-indigo-600 text-white font-bold uppercase text-[10px] tracking-widest text-center">Giải thích đáp án chi tiết</div>
+            <div class="questions-container overflow-y-auto p-10 space-y-6">
+                
+                <h3 class="text-xl font-black text-indigo-900 border-b-4 border-indigo-100 pb-2 uppercase tracking-tight">HƯỚNG DẪN TÌM ĐÁP ÁN</h3>
+
+                <!-- Q1-7 Table Explanations -->
+                <div onclick="jumpToAnswer('q1')" class="review-card p-5 bg-green-50 rounded-2xl border-green-500 shadow-sm">
+                    <h4 class="font-bold text-green-800 text-lg">1. photographic film</h4>
+                    <p class="text-xs text-gray-600 mb-1">Celluloid: bi-da, dao kéo, và...</p>
+                    <p class="text-xs text-blue-800 italic font-medium leading-relaxed">Dẫn chứng: "But perhaps the best-known celluloid product was <span class='underline font-bold'>photographic film</span>"</p>
+                </div>
+
+                <div onclick="jumpToAnswer('q2')" class="review-card p-5 bg-green-50 rounded-2xl border-green-500 shadow-sm">
+                    <h4 class="font-bold text-green-800 text-lg">2. Bakelite</h4>
+                    <p class="text-xs text-gray-600 mb-1">Tên loại nhựa phát minh năm 1907.</p>
+                    <p class="text-xs text-blue-800 italic font-medium leading-relaxed">Dẫn chứng: "In 1907, Leo Baekeland... invented a different kind of plastic... called it <span class='underline font-bold'>Bakelite</span>"</p>
+                </div>
+
+                <div onclick="jumpToAnswer('q3')" class="review-card p-5 bg-green-50 rounded-2xl border-green-500 shadow-sm">
+                    <h4 class="font-bold text-green-800 text-lg">3. electrical switches</h4>
+                    <p class="text-xs text-gray-600 mb-1">Công dụng phổ biến của Bakelite.</p>
+                    <p class="text-xs text-blue-800 italic font-medium leading-relaxed">Dẫn chứng: "...soon being used in the manufacture of <span class='underline font-bold'>electrical switches</span>"</p>
+                </div>
+
+                <div onclick="jumpToAnswer('q4')" class="review-card p-5 bg-green-50 rounded-2xl border-green-500 shadow-sm">
+                    <h4 class="font-bold text-green-800 text-lg">4. Britain</h4>
+                    <p class="text-xs text-gray-600 mb-1">Polythene được phát hiện ở đâu?</p>
+                    <p class="text-xs text-blue-800 italic font-medium leading-relaxed">Dẫn chứng: "In the 1930s, chemists in <span class='underline font-bold'>Britain</span> discovered..."</p>
+                </div>
+
+                <div onclick="jumpToAnswer('q5')" class="review-card p-5 bg-green-50 rounded-2xl border-green-500 shadow-sm">
+                    <h4 class="font-bold text-green-800 text-lg">5. fireproof</h4>
+                    <p class="text-xs text-gray-600 mb-1">Tính chất của nhựa PVC cứng.</p>
+                    <p class="text-xs text-blue-800 italic font-medium leading-relaxed">Dẫn chứng: "...produced rigid PVC... a <span class='underline font-bold'>fireproof</span> plastic suitable for drains..."</p>
+                </div>
+
+                <div onclick="jumpToAnswer('q6')" class="review-card p-5 bg-green-50 rounded-2xl border-green-500 shadow-sm">
+                    <h4 class="font-bold text-green-800 text-lg">6. glass</h4>
+                    <p class="text-xs text-gray-600 mb-1">Polystyrene giống với vật liệu gì?</p>
+                    <p class="text-xs text-blue-800 italic font-medium leading-relaxed">Dẫn chứng: "Polystyrene, a hard, clear material like <span class='underline font-bold'>glass</span>..."</p>
+                </div>
+
+                <div onclick="jumpToAnswer('q7')" class="review-card p-5 bg-green-50 rounded-2xl border-green-500 shadow-sm">
+                    <h4 class="font-bold text-green-800 text-lg">7. foam</h4>
+                    <p class="text-xs text-gray-600 mb-1">Dạng thức sản xuất của Polyurethane.</p>
+                    <p class="text-xs text-blue-800 italic font-medium leading-relaxed">Dẫn chứng: "...commonly produced as a <span class='underline font-bold'>foam</span> which was very useful..."</p>
+                </div>
+
+                <!-- Q8-13 TFNG Explanations -->
+                <div onclick="jumpToAnswer('q8')" class="review-card p-5 bg-red-50 rounded-2xl border-red-500 shadow-sm">
+                    <h4 class="font-bold text-red-800 text-lg">8. FALSE</h4>
+                    <p class="text-xs text-gray-600 mb-1">Cấu trúc cao su khác xa nhựa?</p>
+                    <p class="text-xs text-blue-800 italic font-medium leading-relaxed">Phân tích: Bài đọc nói "The same bonding principle" (Cùng nguyên lý liên kết). Do đó, chúng không hề "khác biệt xa".</p>
+                </div>
+
+                <div onclick="jumpToAnswer('q9')" class="review-card p-5 bg-gray-100 rounded-2xl border-gray-400 shadow-sm">
+                    <h4 class="font-bold text-gray-700 text-lg">9. NOT GIVEN</h4>
+                    <p class="text-xs text-gray-600 mb-1">John Wesley Hyatt là nhà hóa học công nghiệp?</p>
+                    <p class="text-xs text-blue-800 italic font-medium leading-relaxed">Phân tích: Bài chỉ nói ông ấy thắng giải thưởng cuộc thi bóng bi-da, không nhắc đến nghề nghiệp cụ thể hay ông ấy có phải là "nhà hóa học công nghiệp" hay không.</p>
+                </div>
+
+                <div onclick="jumpToAnswer('q10')" class="review-card p-5 bg-red-50 rounded-2xl border-red-500 shadow-sm">
+                    <h4 class="font-bold text-red-800 text-lg">10. FALSE</h4>
+                    <p class="text-xs text-gray-600 mb-1">Celluloid và Bakelite phản ứng với nhiệt giống nhau?</p>
+                    <p class="text-xs text-blue-800 italic font-medium leading-relaxed">Phân tích: Celluloid có thể làm mềm bằng nhiệt (thermoplastic), còn Bakelite không thể làm mềm một khi đã đông cứng (thermoset).</p>
+                </div>
+
+                <div onclick="jumpToAnswer('q11')" class="review-card p-5 bg-indigo-50 rounded-2xl border-indigo-500 shadow-sm">
+                    <h4 class="font-bold text-indigo-800 text-lg">11. TRUE</h4>
+                    <p class="text-xs text-gray-600 mb-1">Làm từ nhiều nhựa thì khó tái chế?</p>
+                    <p class="text-xs text-blue-800 italic font-medium leading-relaxed">Phân tích: Bài nói tái chế không dễ vì "different types of plastic are often found in the same items".</p>
+                </div>
+
+                <div onclick="jumpToAnswer('q12')" class="review-card p-5 bg-red-50 rounded-2xl border-red-500 shadow-sm">
+                    <h4 class="font-bold text-red-800 text-lg">12. FALSE</h4>
+                    <p class="text-xs text-gray-600 mb-1">Thêm tinh bột làm nhựa bền hơn?</p>
+                    <p class="text-xs text-blue-800 italic font-medium leading-relaxed">Phân tích: Tinh bột bị vi khuẩn tấn công và "causes the plastic to fall apart" (làm nhựa vỡ vụn), trái ngược với tính bền bỉ.</p>
+                </div>
+
+                <div onclick="jumpToAnswer('q13')" class="review-card p-5 bg-indigo-50 rounded-2xl border-indigo-500 shadow-sm">
+                    <h4 class="font-bold text-indigo-800 text-lg">13. TRUE</h4>
+                    <p class="text-xs text-gray-600 mb-1">Nhựa phân hủy cần điều kiện bảo quản đặc biệt?</p>
+                    <p class="text-xs text-blue-800 italic font-medium leading-relaxed">Phân tích: Nhựa phân hủy dưới ánh nắng "have to be stored in the dark" (phải được cất giữ trong bóng tối), đây chính là điều kiện bảo quản đặc biệt.</p>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- REPORT MODAL -->
+    <div id="reportModal" class="fixed inset-0 z-50 flex items-center justify-center modal-overlay hidden">
+        <div id="reportCard" class="bg-white rounded-3xl shadow-2xl w-[500px] overflow-hidden border-4 border-indigo-100">
+            <div class="bg-indigo-600 p-8 text-center text-white relative">
+                <h2 class="text-3xl font-black mb-1 uppercase tracking-tighter">Luyện Tập Hoàn Tất</h2>
+                <p class="text-indigo-200 text-sm font-medium">IELTS Reading - Test Report Card</p>
+                <div class="absolute -bottom-8 left-1/2 -translate-x-1/2 bg-white text-indigo-600 w-16 h-16 rounded-full flex items-center justify-center border-4 border-white shadow-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+            </div>
+            
+            <div class="p-10 pt-12 space-y-6 text-center">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-gray-50 p-4 rounded-2xl border border-gray-100">
+                        <p class="text-[10px] text-gray-500 uppercase font-bold tracking-widest mb-1">Điểm số</p>
+                        <p id="reportScore" class="text-4xl font-black text-indigo-600">0/13</p>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-2xl border border-gray-100">
+                        <p class="text-[10px] text-gray-500 uppercase font-bold tracking-widest mb-1">Thời gian</p>
+                        <p id="reportTime" class="text-4xl font-black text-gray-800">00:00</p>
+                    </div>
+                </div>
+
+                <div class="text-left space-y-2 max-h-40 overflow-y-auto px-2">
+                    <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">Chi tiết câu trả lời:</p>
+                    <div id="reportDetails" class="grid grid-cols-5 gap-2"></div>
+                </div>
+
+                <div class="pt-6 flex flex-col gap-3">
+                    <button onclick="downloadSnapshot()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl transition-all flex items-center justify-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        Tải ảnh kết quả (Gửi giáo viên)
+                    </button>
+                    <button onclick="closeReport()" class="w-full text-gray-400 hover:text-gray-600 font-bold py-2 text-sm">Đóng báo cáo</button>
+                </div>
+            </div>
+            <div class="bg-gray-100 px-6 py-3 text-center border-t">
+                <p class="text-[9px] text-gray-400 uppercase font-bold tracking-widest italic">Plastic Development 2024 Study Artifact</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const answers = {
+            q1: "photographic film", q2: "bakelite", q3: "electrical switches",
+            q4: "britain", q5: "fireproof", q6: "glass", q7: "foam",
+            q8: "FALSE", q9: "NOT GIVEN", q10: "FALSE", q11: "TRUE", q12: "FALSE", q13: "TRUE"
+        };
+
+        let seconds = 0;
+        let timerInterval;
+
+        window.onload = () => {
+            timerInterval = setInterval(() => {
+                seconds++;
+                const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+                const secs = (seconds % 60).toString().padStart(2, '0');
+                document.getElementById('timer').innerText = `${mins}:${secs}`;
+            }, 1000);
+        };
+
+        function switchTab(tab) {
+            const practiceView = document.getElementById('view-practice');
+            const reviewView = document.getElementById('view-review');
+            const tabPractice = document.getElementById('tab-practice');
+            const tabReview = document.getElementById('tab-review');
+
+            if (tab === 'practice') {
+                practiceView.classList.remove('hidden');
+                reviewView.classList.add('hidden');
+                tabPractice.classList.add('tab-active');
+                tabReview.classList.remove('tab-active');
+                tabReview.classList.add('text-gray-400');
+            } else {
+                practiceView.classList.add('hidden');
+                reviewView.classList.remove('hidden');
+                tabReview.classList.add('tab-active');
+                tabReview.classList.remove('text-gray-400');
+                tabPractice.classList.remove('tab-active');
+                tabPractice.classList.add('text-gray-400');
+            }
+        }
+
+        function checkAnswers() {
+            clearInterval(timerInterval);
+            let score = 0;
+            const details = [];
+
+            for (let id in answers) {
+                const input = document.getElementById('p_' + id);
+                if (!input) continue;
+                
+                const userVal = input.value.trim().toLowerCase();
+                const correctVal = answers[id].toLowerCase();
+                const isCorrect = userVal === correctVal;
+
+                if (isCorrect) {
+                    input.className = "border-b-2 border-green-500 bg-green-50 outline-none px-1 w-auto font-bold text-green-700";
+                    score++;
+                } else {
+                    input.className = "border-b-2 border-red-500 bg-red-50 outline-none px-1 w-auto font-bold text-red-700";
+                }
+                details.push({ id: id.replace('q',''), correct: isCorrect });
+            }
+
+            document.getElementById('reportScore').innerText = `${score}/13`;
+            document.getElementById('reportTime').innerText = document.getElementById('timer').innerText;
+            
+            const detailContainer = document.getElementById('reportDetails');
+            detailContainer.innerHTML = details.map(d => `
+                <div class="text-[10px] font-black p-2 rounded-lg border ${d.correct ? 'bg-green-100 text-green-700 border-green-200' : 'bg-red-100 text-red-700 border-red-200'}">
+                    Q${d.id}
+                </div>
+            `).join('');
+
+            document.getElementById('reportModal').classList.remove('hidden');
+        }
+
+        async function downloadSnapshot() {
+            const reportElement = document.getElementById('reportCard');
+            const canvas = await html2canvas(reportElement, { scale: 2 });
+            const image = canvas.toDataURL("image/png");
+            const link = document.createElement('a');
+            link.download = `IELTS_Reading_Report_${Date.now()}.png`;
+            link.href = image;
+            link.click();
+            showToast("Bản chụp kết quả đã được tải xuống!");
+        }
+
+        function closeReport() {
+            document.getElementById('reportModal').classList.add('hidden');
+        }
+
+        function jumpToAnswer(qId) {
+            const element = document.getElementById('loc-' + qId);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                element.classList.add('pulse-active');
+                setTimeout(() => element.classList.remove('pulse-active'), 1600);
+            }
+        }
+
+        function highlightSelection() {
+            const selection = window.getSelection();
+            if (!selection.rangeCount || selection.isCollapsed) return;
+            const range = selection.getRangeAt(0);
+            const mark = document.createElement('mark');
+            mark.className = 'highlight-yellow rounded';
+            try { mark.appendChild(range.extractContents()); range.insertNode(mark); } catch (e) {}
+            selection.removeAllRanges();
+        }
+
+        function showToast(text) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-10 left-1/2 -translate-x-1/2 bg-gray-800 text-white px-8 py-4 rounded-2xl shadow-2xl z-50 animate-bounce font-bold text-xs uppercase tracking-widest';
+            toast.innerText = text;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+        }
+    </script>
+</body>
+</html>
